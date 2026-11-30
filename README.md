@@ -22,7 +22,11 @@ This project aims to create an interactive dashboard to house all of the data pe
 
 The initial section of the dashboard contains the aggregate totals reported by NYC. The DHS census totals describe reported shelter population; intake statistics describe intake records, not current residents. A day-over-day change is flagged when it is 3 or more standard deviations from the average daily change over the previous 90 days.
 
+It opens with **latest data at a glance**: the newest DHS census, with each group's change over 1, 7, and 28 days, and the newest intake day against the average of its last 4 same weekdays. Both sources are daily, so this replaces the "previous 12 hours" view proposed in issue #5.
+
 ![header](images/dashboard_1.png)
+
+The DHS section also shows **where people are sheltered**: individuals per borough by facility type (adult, family with children, adult family), from DHS's monthly census by community district. Click a borough to see its community districts. NYC does not publish available beds, so this replaces the "available beds by location" view proposed in issue #5.
 
 The synthetic intake-record profile section forecasts the day after the latest intake (November 11, 2026), using all synthetic records regardless of the filters. Method: Average of the last 4 same weekdays, which had the lowest average error when each of the last 56 days was forecast from only the days before it. The range covers 80% of those errors.
 
@@ -31,6 +35,10 @@ The synthetic intake-record profile section forecasts the day after the latest i
 The synthetic intake records also allow a user to pick a day and household type, then select a row to open the full record with its intake note and photo.
 
 ![photo](images/dashboard_3.png)
+
+A second page, **Daily report**, shows the once-daily report (see [Generating the Daily Report](#generating-the-daily-report)).
+
+The calculations live in `census.py`, `daily_report.py`, `districts.py`, `forecast.py`, and `records.py`; run their tests with `uv run pytest`. To also check the real tables (for example, that the district totals match the daily report), point `DHS_DAILY_TEST_PATH` and `DHS_DISTRICT_TEST_PATH` at local copies of the curated Parquet.
 
 ## Spark Cluster (AWS)
 
@@ -157,6 +165,64 @@ AWS Details block into `~/.aws/credentials` at the start of each session.
 Runs with expired credentials fail at the S3 write and leave the bucket
 unchanged.
 
+## Ingesting the DHS Census by Community District
+
+`etl/dhs_district_ingest.py` pulls DHS's "Individual Census by Borough,
+Community District, and Facility Type" (`veav-vj3r`, about 5,700 rows: one
+per community district per month since July 2018). It works like the daily
+job: it re-fetches the whole history, keeps the response as fetched under
+`raw/dhs_district/fetched_date=YYYY-MM-DD/`, and rewrites
+`curated/dhs_district/`. Blank counts become 0 (with blanks as 0, every month
+adds up to the daily report's total for that date).
+
+```bash
+export SPARK_MASTER_URL="spark://<MASTER_PRIVATE_IP>:7077"
+uv run python etl/dhs_district_ingest.py
+```
+
+DHS adds one month at a time, so a weekly cron entry is plenty:
+
+```cron
+30 9 * * 1 cd $HOME/DSAN6000 && SPARK_MASTER_URL=spark://<MASTER_PRIVATE_IP>:7077 $HOME/.local/bin/uv run python etl/dhs_district_ingest.py >> $HOME/dhs_district_ingest.log 2>&1
+```
+
+## Generating the Daily Report
+
+`etl/daily_report.py` writes one report per day (issue #4). It reads the
+curated tables, fetches the NYC weather forecast
+([Open-Meteo](https://open-meteo.com/)), active
+[National Weather Service](https://www.weather.gov/documentation/services-web-api)
+alerts, and recent NYC homelessness news
+([GDELT](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/), with
+Google News RSS added when GDELT is rate-limited or returns little). None of
+these APIs needs a key. The report covers:
+
+- **warnings**: overdue data sources, unusual census changes, weather hazards
+  (feels-like 32°F or colder, the NYC Code Blue threshold; heat; heavy rain or
+  snow; high wind), and active NWS alerts;
+- occupancy with 1-, 7-, 28-day, and 1-year changes, and the newest borough
+  breakdown;
+- the newest intake day and the next-day forecast;
+- the 3-day weather forecast and up to 8 headlines;
+- each data source's newest date and status.
+
+```bash
+export SPARK_MASTER_URL="spark://<MASTER_PRIVATE_IP>:7077"
+uv run python etl/daily_report.py
+```
+
+Each report is saved with the raw API responses it used to
+`curated/daily_reports/report_date=YYYY-MM-DD/`, so past reports are kept;
+rerunning on the same day replaces only that day's report. An API that fails
+is noted in the report rather than stopping it. Run it after the daily ingest:
+
+```cron
+20 9 * * * cd $HOME/DSAN6000 && SPARK_MASTER_URL=spark://<MASTER_PRIVATE_IP>:7077 $HOME/.local/bin/uv run python etl/daily_report.py >> $HOME/daily_report.log 2>&1
+```
+
+The dashboard's **Daily report** page (in the sidebar) shows any saved report
+and offers it as a Markdown download.
+
 ## Running the Dashboard
 
 Set the Spark standalone master URL and start the dashboard:
@@ -167,9 +233,10 @@ uv run streamlit run dashboard.py --server.address 127.0.0.1 --server.port 8501
 ```
 
 The dashboard reads the two curated tables built above and shows which ETL
-job to run if one is missing. Set `DHS_DAILY_PATH`, `INTAKE_PARQUET_PATH`, or
-`INTAKE_DETAILS_PATH` to read them from somewhere other than
-`curated/dhs_daily/`, `curated/intakes/`, and `curated/intake_details/`.
+job to run if one is missing. Set `DHS_DAILY_PATH`, `DHS_DISTRICT_PATH`,
+`INTAKE_PARQUET_PATH`, `INTAKE_DETAILS_PATH`, or `DAILY_REPORTS_PATH` to read
+them from somewhere other than `curated/dhs_daily/`, `curated/dhs_district/`,
+`curated/intakes/`, `curated/intake_details/`, and `curated/daily_reports/`.
 
 Open port 8501 through VS Code's port forwarding or an SSH tunnel; do not expose
 the dashboard port publicly. `SPARK_MASTER_URL` defaults to `local[*]` if it is
