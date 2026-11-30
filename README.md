@@ -38,7 +38,51 @@ The synthetic intake records also allow a user to pick a day and household type,
 
 A second page, **Daily report**, shows the once-daily report (see [Generating the Daily Report](#generating-the-daily-report)).
 
-The calculations live in `census.py`, `daily_report.py`, `districts.py`, `forecast.py`, and `records.py`; run their tests with `uv run pytest`. To also check the real tables (for example, that the district totals match the daily report), point `DHS_DAILY_TEST_PATH` and `DHS_DISTRICT_TEST_PATH` at local copies of the curated Parquet.
+A third page, **Analysis**, runs a statistical comparison the user sets up (issue #6):
+
+1. **Data and measure.** Pick the DHS daily census or the synthetic intake records. Then pick the measure to compare:
+   - a census series;
+   - intakes per day;
+   - a numeric intake field (age, children, housing instability, follow-up days, note length);
+   - a categorical intake field (13, from household type to referral status).
+
+   Intake record measures can compare the date ranges with each other, or the categories of another intake field (for example, age by household type). They can also be limited to one household type.
+2. **Date ranges.** Choose 1 to 6 ranges. The defaults are the newest 90 days of data and the 90 days before.
+3. **Technique.** A dropdown lists ten techniques, and each comes with a description of the question it answers, what it needs, what it assumes, and how to read it:
+   - descriptive summary;
+   - Welch's t-test;
+   - Mann–Whitney U;
+   - Welch's ANOVA;
+   - Kruskal–Wallis;
+   - linear trend with Newey–West errors;
+   - day-of-week pattern;
+   - Spearman correlation with a second measure;
+   - category breakdown;
+   - chi-square test.
+
+   Techniques that can't run on the current selection are marked.
+
+Before anything is calculated, a fail-safe checks the selection and lists every problem along with what to change. It checks:
+
+- the date ranges are complete and in order;
+- every range has data;
+- the technique gets the number of groups it needs, and every group has the minimum observations;
+- ranges don't overlap in tests between ranges;
+- the measure type suits the technique;
+- the values vary;
+- chi-square expected counts are large enough;
+- correlation has enough paired days;
+- each weekday appears at least twice for the day-of-week pattern.
+
+The result opens with a plain-language summary written from the numbers: direction, size (with a 95% interval and an effect size), and significance. Caveats tailored to the selection follow, for example:
+
+- consecutive census days are strongly autocorrelated, so p-values overstate certainty;
+- the intake records are synthetic;
+- a range runs past the data.
+
+A chart, a table view, and a Markdown download come last. Intake record measures are counted per value in Spark (`analysis_data.py`), so individual records never leave the cluster.
+
+The calculations live in `analysis.py`, `census.py`, `daily_report.py`, `districts.py`, `forecast.py`, and `records.py`; run their tests with `uv run pytest`. To also check the real tables (for example, that the district totals match the daily report), point `DHS_DAILY_TEST_PATH` and `DHS_DISTRICT_TEST_PATH` at local copies of the curated Parquet.
 
 ## Spark Cluster (AWS)
 
