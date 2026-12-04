@@ -4,8 +4,8 @@ subtitle: "DSAN 6000: Big Data & Cloud Computing"
 authors:
   - name: Erin Brzusek & Jackson Howes
     affiliation: Georgetown University<br>Data Science and Analytics
-    email: eb1496@georgetown.edu & jh2787@georgetown.edu
-date: 2026-12-04
+    email: eb1496@georgetown.edu, jh2787@georgetown.edu
+date: 2026-12-06
 bibliography: PGM_Project.bib
 csl: chicago-17-no-url.csl
 title-block-banner: "#041e42"

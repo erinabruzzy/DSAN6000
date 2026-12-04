@@ -154,6 +154,19 @@ the EDA notebook, select the `.venv` kernel (`.venv/bin/python`) in VS Code or
 Jupyter. After pulling changes that touch `pyproject.toml` or `uv.lock`, run
 `uv sync` again.
 
+## Checks Before Pushing
+
+Install the local pre-push checks once after `uv sync`:
+
+```bash
+uv run pre-commit install --hook-type pre-push
+```
+
+Each push then runs the full pytest suite and Ruff lint checks. GitHub Actions
+runs those checks and a Gitleaks secret scan on every push and pull request as
+well. You can run the checks manually with `uv run pytest` and
+`uv run ruff check .`.
+
 ## Building the Intake Tables
 
 The dashboard reads the intake records from curated Parquet tables rather than

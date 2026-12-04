@@ -20,12 +20,21 @@ dependencies = [
 dev = [
     "ipykernel>=6.29",
     "matplotlib>=3.9",
+    "pre-commit>=4",
     "pytest>=8",
+    "ruff>=0.11",
     "seaborn>=0.13",
 ]
 
 [tool.uv]
 package = false
+
+[tool.ruff]
+target-version = "py311"
+extend-exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
