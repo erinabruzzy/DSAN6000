@@ -25,7 +25,9 @@ jobs:
       - uses: quarto-dev/quarto-actions/setup@v2
 
       - name: Render report as HTML
-        run: quarto render proj-report-files/index.qmd --to html
+        run: |
+          quarto render proj-report-files/index.qmd --to html
+          quarto render proj-report-files/sample_daily_report.md --to html
 
       - uses: actions/upload-pages-artifact@v4
         with:

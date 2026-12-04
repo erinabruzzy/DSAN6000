@@ -38,6 +38,13 @@ After it was confirmed that the spark cluster could interact with the S3 path, t
 
 Spark failed when processing the dataset in a single read; splitting it into two reads (pictures/intake note; all else) resolved the issue while preserving partitioning by intake date.
 
+## Sample Daily Report
+
+The dashboard generates a daily summary of shelter census changes, district
+counts, synthetic intake records, weather, alerts, and news.
+
+[View the sample daily report](sample_daily_report.html){.btn .btn-primary}
+
 ## Exploratory Data Analysis
 
 Adapted the Week 5 Polars lab workflow to analyze the NYC shelter intake data with PySpark
