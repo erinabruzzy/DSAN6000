@@ -276,7 +276,7 @@ export SPARK_MASTER_URL="spark://<IP_ADDRESS>:7077"
 uv run streamlit run dashboard.py --server.address 127.0.0.1 --server.port 8501
 ```
 
-The dashboard reads the two curated tables built above and shows which ETL
+The dashboard reads the five curated tables built above and shows which ETL
 job to run if one is missing. Set `DHS_DAILY_PATH`, `DHS_DISTRICT_PATH`,
 `INTAKE_PARQUET_PATH`, `INTAKE_DETAILS_PATH`, or `DAILY_REPORTS_PATH` to read
 them from somewhere other than `curated/dhs_daily/`, `curated/dhs_district/`,
