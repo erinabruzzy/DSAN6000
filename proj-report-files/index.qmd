@@ -7,6 +7,8 @@ authors:
     email: eb1496@georgetown.edu & jh2787@georgetown.edu
 date: 2026-12-04
 bibliography: PGM_Project.bib
+nocite: |
+  @*
 csl: chicago-17-no-url.csl
 title-block-banner: "#041e42"
 title-block-banner-color: "#e3e3e5"
@@ -18,7 +20,7 @@ abstract: |
 
 New York City is one of the most recognizable cities in the world. The glitz and glamor of broadway theatres, the appeal of the incredible restaurant scene, and mindbending skyscrapers are contrasted with the likes of a homeless and housing insecure population not seen since the Great Depression:
 
-> “In recent years, homelessness in New York City has reached the highest level since the Great Depression of the 1930s.”
+> “In recent years, homelessness in New York City has reached the highest level since the Great Depression of the 1930s.” [@coalition_facts_homelessness_2026]
 
 Currently, New York City publishes ‘Stats & Reports’ on its over three-hundred homeless shelters to a public webpage daily. Unfortunately, these figures are static .pdfs that are overwritten daily and not conducive to modern data science techniques. The data is also scattered across multiple different reports, one describes *‘Pets Whose Owners Enter Homeless Shelters’* while another details *‘Encampment Cleanups and Aided Removals’*.
 
@@ -28,17 +30,66 @@ The project will first establish an OLTP infrastructure capable of collecting an
 
 ## Data
 
-## Models
+A public S3 bucket (dsan6000-nyc-dashboard-data) has been created using the synthetic shelter intake logs and codebook provided by the instructional team as well as the NYC daily reported aggregate totals. The data was then read into a jupyter notebook utilizing a 3-worker-node spark cluster for exploratory data analysis.
 
-## Evaluation
+Raw Data ⇨ Curated Data - daily_reports: one saved report per day (warnings, weather, news) - dhs_daily: NYC Open Data - dhs_district: DHS census by borough - intake_details: notes and photos, partitioned by intake_date - intakes: every field except notes and photos
+
+After it was confirmed that the spark cluster could interact with the S3 path, the data was then utilized to create a skeleton of the interactive data dashboard via. Streamlit.
+
+Spark failed when processing the dataset in a single read; splitting it into two reads (pictures/intake note; all else) resolved the issue while preserving partitioning by intake date.
 
 ## Exploratory Data Analysis
 
-## Conclusion
+Adapted the Week 5 Polars lab workflow to analyze the NYC shelter intake data with PySpark
+Including schema inspection, data-quality checks, summary statistics, and aggregate trend visualizations
+The synthetic DHS dataset contained no missing values in the fields examined
 
-## Acknowledgments {.unnumbered}
+## Models
+
+Data and measure. Pick the DHS daily census or the synthetic intake records. Then pick the measure to compare:
+
+a census series;
+intakes per day;
+a numeric intake field (age, children, housing instability, follow-up days, note length);
+a categorical intake field (13, from household type to referral status).
+Intake record measures can compare the date ranges with each other, or the categories of another intake field (for example, age by household type). They can also be limited to one household type.
+
+Date ranges. Choose 1 to 6 ranges. The defaults are the newest 90 days of data and the 90 days before.
+
+Technique. A dropdown lists ten techniques, and each comes with a description of the question it answers, what it needs, what it assumes, and how to read it:
+
+descriptive summary;
+Welch's t-test;
+Mann–Whitney U;
+Welch's ANOVA;
+Kruskal–Wallis;
+linear trend with Newey–West errors;
+day-of-week pattern;
+Spearman correlation with a second measure;
+category breakdown;
+chi-square test.
+Techniques that can't run on the current selection are marked.
+
+Before anything is calculated, a fail-safe checks the selection and lists every problem along with what to change. It checks:
+
+the date ranges are complete and in order;
+every range has data;
+the technique gets the number of groups it needs, and every group has the minimum observations;
+ranges don't overlap in tests between ranges;
+the measure type suits the technique;
+the values vary;
+chi-square expected counts are large enough;
+correlation has enough paired days;
+each weekday appears at least twice for the day-of-week pattern.
+The result opens with a plain-language summary written from the numbers: direction, size (with a 95% interval and an effect size), and significance. Caveats tailored to the selection follow, for example:
+
+consecutive census days are strongly autocorrelated, so p-values overstate certainty;
+the intake records are synthetic;
+a range runs past the data.
+
+## Conclusion
 
 ## References {.unnumbered}
 
-::: {#refs}
-:::
+:::::: {#refs}
+::::::
