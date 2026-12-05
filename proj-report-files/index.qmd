@@ -13,16 +13,18 @@ csl: chicago-17-no-url.csl
 title-block-banner: "#041e42"
 title-block-banner-color: "#e3e3e5"
 abstract: |
-  This project combines New York City Department of Homeless Services shelter census data with synthetic shelter intake records in a cloud-based data pipeline and interactive dashboard. The application preserves daily reports, presents historical population and intake trends, provides a simple next-day intake forecast, and offers statistical tools for comparing measures across time periods. Intake records are synthetic and do not describe real people.
+  In this project, we aim to overhaul New York City’s current Homeless Shelter Data Portal. As it is currently set up, the portal is not very amenable to the types of modern data-analytic tasks that data scientists carry out on a day-to-day basis: Daily data is simply entered into a shared Excel spreadsheet at each shelter location, and then the spreadsheet contents are aggregated into totals and exported to PDF once per day. The proposed replacement is a cloud-based data pipeline and interactive dashboard. The application preserves daily reports, presents historical population and intake trends, provides a simple next-day intake forecast, and offers statistical tools for comparing measures across time periods.
 ---
 
 ## Introduction
 
-New York City publishes daily shelter census reports, but static reports are difficult to use for comparing historical trends or exploring related datasets. Public information is also spread across separate releases, including daily census totals and monthly counts by borough, community district, and facility type. Homelessness in New York City has reached its highest level since the Great Depression of the 1930s [@coalition_facts_homelessness_2026].
+New York City is facing unprecedented levels of housing insecurity:
 
-This project turns those sources into a data pipeline and an interactive dashboard. The pipeline retains dated source data and prepares it for analysis; the dashboard brings key measures and reports together in one place. Its goals are to preserve daily reports, make historical patterns easier to explore, support statistical comparisons, and present results to both technical and nontechnical audiences.
+> “In recent years, homelessness in New York City has reached the highest level since the Great Depression of the 1930s." [@coalition_facts_homelessness_2026].
 
-The project also includes a set of **synthetic** shelter intake records for demonstrating record-level summaries and analysis. These records are not observations of actual shelter residents, and their patterns should not be interpreted as representing real people.
+Presently NYC's Department of Homeless Services publishes data reports to a static PDF available at [https://www.nyc.gov/assets/dhs/downloads/pdf/services/shelter/2023-12-31-Daily-Census.pdf](https://www.nyc.gov/assets/dhs/downloads/pdf/services/shelter/2023-12-31-Daily-Census.pdf). This format is not conducive to modern data analysis as it overwrites daily and does not facilitate comparison of historical trends. Additionally, public information is dispersed across separate releases, including daily census totals and monthly counts by borough, community district, and facility type. 
+
+The pipeline turns the scattered sources into an interactive dashboard while retaining dated source data and preparing it for analysis; the dashboard then brings key measures and reports together in one place. Its goals are to preserve daily reports, make historical patterns easier to explore, support statistical comparisons, and present results to both technical and nontechnical audiences. The project also includes a set of synthetic shelter intake records for demonstrating record-level summaries and analysis.
 
 ## Data
 
@@ -34,23 +36,17 @@ The project combines three data sources:
 | DHS census by borough and community district | Monthly counts by area and facility type | Geographic and facility breakdowns |
 | Instructional synthetic intake logs and codebook | Synthetic intake dates, household and program categories, and selected numeric fields | Intake summaries, record exploration, and statistical comparisons |
 
-ETL jobs prepare the sources as curated Parquet tables in the project's public S3 bucket. The intake records are split into a general `intakes` table and an `intake_details` table for notes and photos; the separation allows the dashboard to load a day's records without reading every detail. DHS daily and district data are stored separately. Generated daily reports are saved by report date so past reports remain available.
+ETL jobs prepare the sources as curated Parquet tables in the project's public S3 bucket. The intake records are split into a general `intakes` table and an `intake_details` table for notes and photos: Initially, the Spark cluster failed when processing the dataset in a single read; splitting it into two reads (pictures/intake note; all else) resolved the issue while preserving partitioning by intake date. 
 
-The dashboard reads these curated tables with Spark. The public data can be read without AWS credentials; refreshing the source tables requires the ETL environment and write access. See the project README for setup and run instructions.
-
-## Sample Daily Report
-
-The dashboard preserves a dated daily summary with census changes, district counts, synthetic intake activity, weather, alerts, news, and data-source freshness.
-
-[View the sample daily report](sample_daily_report-preview.html){.btn .btn-primary}
+DHS daily and district data are stored separately. Generated daily reports are saved by report date so past reports remain available. The dashboard reads these curated tables with Spark. The public data can be read without AWS credentials; refreshing the source tables requires the ETL environment and write access. See the project README for setup and run instructions.
 
 ## Exploratory Data Analysis
 
-The `Intake_Log_EDA.ipynb` notebook adapts the course's Week 5 Polars lab workflow to PySpark and reads the intake CSV directly from S3. It first inspects the schema and row count, then uses aggregate checks rather than displaying individual records. Its data-quality review counts null and whitespace-only values, checks the synthetic-data marker and duplicate intake IDs, and assesses whether intake dates can be parsed.
+The `Intake_Log_EDA.ipynb` notebook adapts the course's Week 5 Polars lab workflow to PySpark and reads the intake CSV directly from S3. It first inspected the schema and row count, then used aggregate checks rather than displaying individual records. Its data quality review counted null and whitespace-only values, checked the synthetic-data marker and duplicate intake IDs, and assessed whether intake dates could be parsed.
 
-For exploration, the notebook calculates approximate quartiles for selected numeric fields (including age, children count, reported housing-instability days, follow-up days, and note word count) and summarizes common values in selected categories. It also examines monthly intake counts, the interval between intake and follow-up dates, and counts across program and referral categories. These summaries help identify data-quality questions and patterns for further analysis; they are descriptive and do not establish causes or predict outcomes.
+For exploration, the notebook calculated approximate quartiles for selected numeric fields (including age, children count, reported housing-instability days, follow-up days, and note word count) and summarized common values in selected categories. It also examined monthly intake counts, the interval between intake and follow-up dates, and counts across program and referral categories. These summaries helped identify data-quality questions and patterns for further analysis.
 
-The notebook's saved outputs may reflect an earlier source snapshot, so this report describes the analysis performed rather than treating those saved values as current findings. The figures below are dashboard views of aggregated census and household-group data, not outputs from the notebook's intake-log checks.
+Additionally, the application enables user-directed EDA. For example, the dashboard page shows the distribution of household groups and program categories, as well as trends over time:
 
 ![Reported shelter population and group breakdown in the dashboard.](images/reported_population.png){fig-cap="DHS-reported population summary for a selected census date."}
 
@@ -60,7 +56,16 @@ The notebook's saved outputs may reflect an earlier source snapshot, so this rep
 
 The dashboard's Analysis page, implemented in `analysis.py` with Spark aggregations in `analysis_data.py`, compares measures from the DHS daily census or the synthetic intake records. Users select a measure and between one and six date ranges. Available measures include census totals and groups, intakes per day, numeric intake fields, and categorical intake fields.
 
-The page provides ten techniques: descriptive summaries; Welch's t-test and Mann–Whitney U for two-group comparisons; Welch's ANOVA and Kruskal–Wallis for multiple groups; linear trend estimation with Newey–West errors; a day-of-week comparison; Spearman correlation with a second measure; category breakdowns; and chi-square tests. Before running a technique, the page checks the selected ranges, data coverage, sample sizes, measure types, and method-specific requirements. It reports what needs to change when a selection is not supported.
+The page provides ten techniques: 
+- descriptive summaries
+- Welch's t-test and Mann–Whitney U for two-group comparisons - Welch's ANOVA and Kruskal–Wallis for multiple groups
+- linear trend estimation with Newey–West errors
+- a day-of-week comparison
+- Spearman correlation with a second measure
+- category breakdowns
+- chi-square tests
+
+Before running the analysis, the page checks the selected ranges, data coverage, sample sizes, measure types, and method-specific requirements. It reports what needs to change when a selection is not supported.
 
 Results combine plain-language summaries with appropriate charts and tables, including estimates of differences, intervals, effect sizes, or test results where applicable. Users can download the result as Markdown. Consecutive census days are related, so methods that assume independent observations can overstate certainty; the page surfaces this and other selection-specific caveats. Statistical comparisons describe the selected data and do not show that one factor caused another.
 
@@ -78,21 +83,30 @@ The following views illustrate the children-count measure and its date-range com
 
 :::
 
+## Sample Daily Report
+
+The dashboard preserves a dated daily summary with census changes, district counts, synthetic intake activity, weather, alerts, news, and data-source freshness.
+
+[View a sample daily report](sample_daily_report-preview.html){.btn .btn-primary}
+
+
 ## Conclusion
 
 The application organizes the data workflow into three dashboard pages:
 
 - **Dashboard:** summarizes the latest DHS census and synthetic intake activity, with date and program filters, population-group and geographic breakdowns, trends, intake records, and a simple next-day intake forecast.
-- **Daily report:** lets users select a saved report by date, review census changes and contextual information, and download the report as Markdown.
-- **Analysis:** lets users select measures, compare date ranges, choose statistical methods, review diagnostics and caveats, and download results.
-
-Together, the pages provide an accessible way to inspect published shelter counts and explore the project's synthetic intake data while keeping historical reports available. The intake summaries and forecasts are demonstrations based on synthetic records, not estimates of actual residents or shelter demand.
 
 ![Dashboard home page.](images/dashboard_home.png){fig-cap="Dashboard overview with census and synthetic intake summaries."}
 
+- **Daily report:** lets users select a saved report by date, review census changes and contextual information, and download the report as Markdown.
+
 ![Daily report page.](images/daily_report_home.png){fig-cap="Daily report page with a date selector and saved report."}
 
+- **Analysis:** lets users select measures, compare date ranges, choose statistical methods, review diagnostics and caveats, and download results.
+
 ![Analysis page.](images/analysis_home.png){fig-cap="Analysis page with data, measure, and date-range controls."}
+
+Together, the pages provide an accessible way to inspect published shelter counts and explore the project's synthetic intake data while keeping historical reports available. The intake summaries and forecasts are demonstrations based on synthetic records, not estimates of actual residents or shelter demand.
 
 ## References {.unnumbered}
 
