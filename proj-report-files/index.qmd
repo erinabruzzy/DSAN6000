@@ -59,19 +59,12 @@ The dashboard's Analysis page, implemented in `analysis.py` with Spark aggregati
 The page provides ten techniques:
 
 - descriptive summaries
-
-- Welch's t-test and Mann–Whitney U for two-group comparisons 
-
+- Welch's t-test and Mann–Whitney U for two-group comparisons
 - Welch's ANOVA and Kruskal–Wallis for multiple groups
-
 - linear trend estimation with Newey–West errors
-
 - a day-of-week comparison
-
 - Spearman correlation with a second measure
-
 - category breakdowns
-
 - chi-square tests
 
 Before running the analysis, the page checks the selected ranges, data coverage, sample sizes, measure types, and method-specific requirements. It reports what needs to change when a selection is not supported.
