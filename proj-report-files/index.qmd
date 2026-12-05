@@ -91,6 +91,8 @@ The dashboard preserves a dated daily summary with census changes, district coun
 
 [View a sample daily report](sample_daily_report-preview.html){.btn .btn-primary}
 
+[Download the report as a PDF](index.pdf){.btn .btn-primary}
+
 
 ## Conclusion
 

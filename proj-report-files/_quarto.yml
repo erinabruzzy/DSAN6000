@@ -17,4 +17,7 @@ format:
     number-sections: true
     css: "./style.css"
     mainfont: "Caslon, serif"
-  pdf: default
+  pdf:
+    pdf-engine: lualatex
+    toc: true
+    number-sections: true

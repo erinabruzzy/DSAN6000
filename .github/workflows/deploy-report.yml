@@ -23,10 +23,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - uses: quarto-dev/quarto-actions/setup@v2
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tinytex: true
 
-      - name: Render report as HTML
+      - name: Render report as HTML and PDF
         run: |
           quarto render proj-report-files/index.qmd --to html
+          quarto render proj-report-files/index.qmd --to pdf
           quarto render proj-report-files/sample_daily_report.md --to html
 
       - uses: actions/upload-pages-artifact@v4
