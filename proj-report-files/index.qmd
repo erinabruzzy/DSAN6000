@@ -56,7 +56,8 @@ Additionally, the application enables user-directed EDA. For example, the dashbo
 
 The dashboard's Analysis page, implemented in `analysis.py` with Spark aggregations in `analysis_data.py`, compares measures from the DHS daily census or the synthetic intake records. Users select a measure and between one and six date ranges. Available measures include census totals and groups, intakes per day, numeric intake fields, and categorical intake fields.
 
-The page provides ten techniques: 
+The page provides ten techniques:
+
 - descriptive summaries
 - Welch's t-test and Mann–Whitney U for two-group comparisons - Welch's ANOVA and Kruskal–Wallis for multiple groups
 - linear trend estimation with Newey–West errors
@@ -69,17 +70,17 @@ Before running the analysis, the page checks the selected ranges, data coverage,
 
 Results combine plain-language summaries with appropriate charts and tables, including estimates of differences, intervals, effect sizes, or test results where applicable. Users can download the result as Markdown. Consecutive census days are related, so methods that assume independent observations can overstate certainty; the page surfaces this and other selection-specific caveats. Statistical comparisons describe the selected data and do not show that one factor caused another.
 
-The following views illustrate the children-count measure and its date-range comparisons in the Analysis page:
+The following views illustrate a descriptive summary of the daily reported children count across two selected date ranges.
 
 ::: {layout-ncol=2}
 
-![Children-count analysis view 1.](images/children_count_1.png){fig-cap="Children-count comparison: summary view."}
+![View 1.](images/children_count_1.png){fig-cap="Children-count comparison: summary view."}
 
-![Children-count analysis view 2.](images/children_count_2.png){fig-cap="Children-count comparison: daily values across selected ranges."}
+![View 2.](images/children_count_2.png){fig-cap="Children-count comparison: daily values across selected ranges."}
 
-![Children-count analysis view 3.](images/children_count_3.png){fig-cap="Children-count comparison: additional analysis view."}
+![View 3.](images/children_count_3.png){fig-cap="Children-count comparison: additional analysis view."}
 
-![Children-count analysis view 4.](images/children_count_4.png){fig-cap="Children-count comparison: additional analysis view."}
+![View 4.](images/children_count_4.png){fig-cap="Children-count comparison: additional analysis view."}
 
 :::
 
