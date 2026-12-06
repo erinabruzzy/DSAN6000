@@ -1,38 +1,38 @@
 # DSAN6000 Big Data & Cloud Computing: Final Project
 ### Authors: Erin Brzusek and Jackson Howes
 
-## Abstract 
+## Abstract
 
-New York City is one of the most recognizable cities in the world. The glitz and glamor of broadway theatres, the appeal of the incredible restaurant scene, and mindbending skyscrapers are contrasted with the likes of a homeless and housing insecure population not seen since the Great Depression:
+> “In recent years, homelessness in New York City has reached the highest level since the Great Depression of the 1930s.” ([Coalition for the Homeless](https://www.coalitionforthehomeless.org/))
 
-> “In recent years, homelessness in New York City has reached the highest level since the Great Depression of the 1930s.” (via. *coalitionforthehomeless.org*)
+New York City's Department of Homeless Services publishes its Daily Report as a static PDF on its [Stats & Reports page](https://www.nyc.gov/site/dhs/about/stats-and-reports.page). The PDF is overwritten daily, which makes historical comparison difficult, and related figures (daily census totals; monthly counts by borough, community district, and facility type) are spread across separate releases.
 
-Currently, New York City publishes *‘Stats & Reports’* on its over three-hundred homeless shelters to a public webpage daily. Unfortunately, these figures are static .pdfs that are overwritten daily and not conducive to modern data science techniques. The data is also scattered across multiple different reports, one describes *‘Pets Whose Owners Enter Homeless Shelters’* while another details *‘Encampment Cleanups and Aided Removals’*. 
-
-This project aims to create an interactive dashboard to house all of the data pertaining to the homeless population in the city. The mains tasks are to: 
+This project replaces that workflow with a cloud-based data pipeline and interactive dashboard. Its goals are to:
 
 - Preserve daily reports
-- Capture historical trends
-- Predict/forecast future needs
-- Allow for the application of more modern analytical tools
-- Simplify outputs for nontechnical audiences 
+- Make historical trends easy to explore
+- Support statistical comparisons across time periods
+- Demonstrate a simple next-day intake forecast (on synthetic intake records)
+- Present results to both technical and nontechnical audiences
+
+The full write-up is published at <https://erinabruzzy.github.io/DSAN6000/>.
 
 ## Data Dashboard
 
-![home](images/dashboard_home.png)
+![home](proj-report-files/images/dashboard_home.png)
 
 The **dashboard** home page brings together the DHS shelter census and synthetic intake
 records. Filter by census date, intake date range, and program; explore
 population totals and trends, borough and district breakdowns, intake
 forecasts, and individual records.
 
-![daily](images/daily_report_home.png)
+![daily](proj-report-files/images/daily_report_home.png)
 
 The **Daily report** tab allows users to browse saved reports by date, including warnings, census changes, borough
 breakdowns, synthetic intake summaries, weather, alerts, news, and source
 freshness. Download a report as Markdown.
 
-![analysis](images/analysis_home.png)
+![analysis](proj-report-files/images/analysis_home.png)
 
 The **Analysis** tab can compare a DHS census or synthetic intake measure across up to six date ranges.
 Choose a statistical method; the page checks that the data supports it, then
