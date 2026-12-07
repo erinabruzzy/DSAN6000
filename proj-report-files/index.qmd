@@ -16,13 +16,17 @@ abstract: |
   In this project, we aim to overhaul New York City’s current Homeless Shelter Data Portal. As it is currently set up, the portal is not very amenable to the types of modern data-analytic tasks that data scientists carry out on a day-to-day basis: Daily data is simply entered into a shared Excel spreadsheet at each shelter location, and then the spreadsheet contents are aggregated into totals and exported to PDF once per day. The proposed replacement is a cloud-based data pipeline and interactive dashboard. The application preserves daily reports, presents historical population and intake trends, provides a simple next-day intake forecast, and offers statistical tools for comparing measures across time periods.
 ---
 
+::: {.content-visible when-format="html"}
+[Download this project report as a PDF](index.pdf){.btn .btn-primary}
+:::
+
 ## Introduction
 
 New York City is facing unprecedented levels of housing insecurity:
 
 > “In recent years, homelessness in New York City has reached the highest level since the Great Depression of the 1930s." [@coalition_facts_homelessness_2026].
 
-Presently NYC's Department of Homeless Services publishes data reports to a static PDF available at [https://www.nyc.gov/assets/dhs/downloads/pdf/services/shelter/2023-12-31-Daily-Census.pdf](https://www.nyc.gov/assets/dhs/downloads/pdf/services/shelter/2023-12-31-Daily-Census.pdf). This format is not conducive to modern data analysis as it overwrites daily and does not facilitate comparison of historical trends. Additionally, public information is dispersed across separate releases, including daily census totals and monthly counts by borough, community district, and facility type. 
+Presently NYC's Department of Homeless Services publishes its Daily Report as a static PDF on its [Stats & Reports page](https://www.nyc.gov/site/dhs/about/stats-and-reports.page). This format is not conducive to modern data analysis as it is overwritten daily and does not facilitate comparison of historical trends. Additionally, public information is dispersed across separate releases, including daily census totals and monthly counts by borough, community district, and facility type. 
 
 The pipeline turns the scattered sources into an interactive dashboard while retaining dated source data and preparing it for analysis; the dashboard then brings key measures and reports together in one place. Its goals are to preserve daily reports, make historical patterns easier to explore, support statistical comparisons, and present results to both technical and nontechnical audiences. The project also includes a set of synthetic shelter intake records for demonstrating record-level summaries and analysis.
 
@@ -90,8 +94,6 @@ The following views illustrate a descriptive summary of the daily reported child
 The dashboard preserves a dated daily summary with census changes, district counts, synthetic intake activity, weather, alerts, news, and data-source freshness.
 
 [View a sample daily report](sample_daily_report-preview.html){.btn .btn-primary}
-
-[Download the report as a PDF](index.pdf){.btn .btn-primary}
 
 
 ## Conclusion
